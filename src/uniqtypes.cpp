@@ -771,38 +771,31 @@ void write_master_relation(master_relation_t& r,
 
 		/* We can also be *variable-length*. In this case we output a pos_maxoff of -1
 		 * i.e. maximum-unsigned-value. */
-		if (emit_subobject_names)
+		if (emit_subobject_names && i_vert->second.is_a<with_data_members_die>())
 		{
-			out << "const char *" << mangled_name << "_subobj_names[] ";
-			out << attributes_for_uniqtype(mangled_name, /* weak */ true,
+			out << "static const char *" << mangled_name << "_subobj_names[] ";
+			out << attributes_for_uniqtype(mangled_name, /* weak */ false,
 				/* include section */ !dependent_on_incomplete);
-			if (i_vert->second.is_a<with_data_members_die>())
+			out << " = { ";
+			unsigned num = 0;
+			for (auto i_i_edge = real_members.begin(); i_i_edge != real_members.end(); ++i_i_edge, ++num)
 			{
-				out << " = { ";
-				unsigned num = 0;
-				for (auto i_i_edge = real_members.begin(); i_i_edge != real_members.end(); ++i_i_edge, ++num)
-				{
-					auto i_edge = i_i_edge->as_a<member_die>();
+				auto i_edge = i_i_edge->as_a<member_die>();
 
-					if (i_edge.name_here())
-					{
-						string name = *i_edge.name_here();
-						out << "\"" << name << "\"";
-					}
-					else
-					{
-						/* FIXME: do something nicer */
-						out << "\"_" << num << "\"";
-					}
-					/* always output a comma */
-					out << ", ";
+				if (i_edge.name_here())
+				{
+					string name = *i_edge.name_here();
+					out << "\"" << name << "\"";
 				}
-				out << "(void*)0 };\n";
+				else
+				{
+					/* FIXME: do something nicer */
+					out << "\"_" << num << "\"";
+				}
+				/* always output a comma */
+				out << ", ";
 			}
-			else
-			{
-				out << "= { (void*)0 };\n";
-			}
+			out << "(void*)0 };\n";
 		}
 		
 		unsigned contained_length = 1;
@@ -896,9 +889,13 @@ void write_master_relation(master_relation_t& r,
 			auto k1 = codeful_name(t->get_type());
 			string mangled_name1 = mangle_typename(k1);
 			write_uniqtype_related_pointee_type(out, mangled_name1);
-			auto k2 = codeful_name(ultimate_pointee);
-			string mangled_name2 = mangle_typename(k2);
-			write_uniqtype_related_ultimate_pointee_type(out, mangled_name2);
+			if (!is_generic && indir_level > 1)
+			{
+				auto k2 = codeful_name(ultimate_pointee);
+				string mangled_name2 = mangle_typename(k2);
+				write_uniqtype_related_ultimate_pointee_type(out, mangled_name2);
+				++contained_length;
+			}
 		}
 		else if (i_vert->second.is_a<type_describing_subprogram_die>())
 		{
@@ -1440,7 +1437,6 @@ static void write_uniqtype_open_generic(std::ostream& o,
 	o << "struct uniqtype " << mangled_typename
 	  << attributes_for_uniqtype(mangled_typename, make_weak_definition, use_section_group)
 	  << " = {\n\t"
-	  << "{ 0, 0, 0 },\n\t"
 	  << pos_maxoff_str << " /* pos_maxoff */,\n\t";
 }
 
@@ -1465,7 +1461,7 @@ void write_uniqtype_open_void(std::ostream& o,
 {
 	write_uniqtype_open_generic(o, mangled_typename, unmangled_typename, 0);
 	o << "{ _void: { VOID } },\n\t"
-		<< "/* make_precise */ (void*)0, /* related */ {\n\t\t";
+		<< "/* related */ {\n\t\t";
 }
 void write_uniqtype_open_array(std::ostream& o,
 	const string& mangled_typename,
@@ -1479,7 +1475,7 @@ void write_uniqtype_open_array(std::ostream& o,
 {
 	write_uniqtype_open_generic(o, mangled_typename, unmangled_typename, pos_maxoff);
 	o << "{ array: { 1, " << nelems << " } },\n\t"
-		<< "/* make_precise */ (void*)0, /* related */ {\n\t\t";
+		<< "/* related */ {\n\t\t";
 }
 void write_uniqtype_open_flex_array(std::ostream& o,
 	const string& mangled_typename,
@@ -1492,7 +1488,7 @@ void write_uniqtype_open_flex_array(std::ostream& o,
 	std::ostringstream s; s << UNIQTYPE_POS_MAXOFF_UNBOUNDED;
 	write_uniqtype_open_generic(o, mangled_typename, unmangled_typename, s.str());
 	o << "{ array: { 1, " << UNIQTYPE_ARRAY_LENGTH_UNBOUNDED << " } },\n\t"
-		<< "/* make_precise */ __liballocs_make_array_precise_with_memory_bounds, /* related */ {\n\t\t";
+		<< "/* related */ {\n\t\t";
 }
 void write_uniqtype_open_address(std::ostream& o,
 	const string& mangled_typename,
@@ -1510,7 +1506,7 @@ void write_uniqtype_open_address(std::ostream& o,
 		use_section_group, make_weak_definition);
 	o << "{ address: { ADDRESS, " << indir_level << ", " << is_generic << ", " << log_min_align
 		<< " } },\n\t"
-		<< "/* make_precise */ (void*)0, /* related */ {\n\t\t";
+		<< "/* related */ {\n\t\t";
 }
 void write_uniqtype_open_base(std::ostream& o,
 	const string& mangled_typename,
@@ -1531,7 +1527,7 @@ void write_uniqtype_open_base(std::ostream& o,
 		<< ", " << bit_size_delta_delta
 		<< ", " << bit_off
 		<< " } },\n\t"
-		<< "/* make_precise */ (void*)0, /* related */ {\n\t\t";
+		<< "/* related */ {\n\t\t";
 }
 void write_uniqtype_open_subrange(std::ostream& o,
 	const string& mangled_typename,
@@ -1548,7 +1544,7 @@ void write_uniqtype_open_subrange(std::ostream& o,
 	o << "{ subrange: { SUBRANGE, " << min
 		<< ", " << max
 		<< " } },\n\t"
-		<< "/* make_precise */ (void*)0, /* related */ {\n\t\t";
+		<< "/* related */ {\n\t\t";
 }
 void write_uniqtype_open_enumeration(std::ostream& o,
 	const string& mangled_typename,
@@ -1561,7 +1557,7 @@ void write_uniqtype_open_enumeration(std::ostream& o,
 {
 	write_uniqtype_open_generic(o, mangled_typename, unmangled_typename, pos_maxoff, use_section_group, make_weak_definition);
 	o << "{ enumeration: { ENUMERATION, 0, 0, 0 } },\n\t"
-		<< "/* make_precise */ (void*)0, /* related */ {\n\t\t";
+		<< "/* related */ {\n\t\t";
 }
 void write_uniqtype_open_composite(std::ostream& o,
 	const string& mangled_typename,
@@ -1578,7 +1574,7 @@ void write_uniqtype_open_composite(std::ostream& o,
 	o << "{ composite: { COMPOSITE, " << nmemb
 		<< ", " << not_simultaneous 
 		<< " } },\n\t"
-		<< "/* make_precise */ (void*)0, /* related */ {\n\t\t";
+		<< "/* related */ {\n\t\t";
 }
 void write_uniqtype_open_subprogram(std::ostream& o,
 	const string& mangled_typename,
@@ -1599,7 +1595,7 @@ void write_uniqtype_open_subprogram(std::ostream& o,
 		<< ", " << is_va
 		<< ", " << cc
 		<< " } },\n\t"
-		<< "/* make_precise */ (void*)0, /* related */ {\n\t\t";
+		<< "/* related */ {\n\t\t";
 	
 }
 void write_uniqtype_related_array_element_type(std::ostream& o,
