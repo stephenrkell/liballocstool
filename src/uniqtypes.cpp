@@ -908,7 +908,7 @@ void write_master_relation(master_relation_t& r,
 				(opt_sz ? (int) *opt_sz : (real_members.size() > 0 ? -1 : 0)) /* pos_maxoff */,
 				/* narg */ fp_types.size(),
 				/* nret */ 1,
-				/* is_va */ 0 /* FIXME */,
+				/* is_va */ i_vert->second.as_a<type_describing_subprogram_die>()->is_variadic(),
 				/* cc */ 0 /* FIXME */
 			);
 			/* Output the return type and argument types. We always output
