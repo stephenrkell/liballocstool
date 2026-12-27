@@ -348,12 +348,12 @@ int sticky_root_die::open_debuglink(int user_fd, opt<string> orig_file_abspath /
 	std::vector<std::string> paths_to_try;
 	const char *fd_abspath = nullptr;
 	bool must_free_fd_abspath = false;
+	ret = asprintf(&fdstr, "/dev/fd/%d", user_fd);
+	if (ret <= 0) abort();
+	assert(fdstr);
 	if (orig_file_abspath) fd_abspath = orig_file_abspath->c_str();
 	else
 	{
-		ret = asprintf(&fdstr, "/dev/fd/%d", user_fd);
-		if (ret <= 0) abort();
-		assert(fdstr);
 		fd_abspath = realpath(fdstr, nullptr);
 		must_free_fd_abspath = true;
 	}
