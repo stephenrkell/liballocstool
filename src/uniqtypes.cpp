@@ -868,16 +868,7 @@ void write_master_relation(master_relation_t& r,
 			if (i_vert->first.first == "") // empty summary code means we point to incomplete
 			{
 				pointee_is_codeless = true;
-				if (ultimate_pointee.is_a<with_data_members_die>())
-				{
-					assert(ultimate_pointee.as_a<with_data_members_die>()->get_declaration());
-					assert(*ultimate_pointee.as_a<with_data_members_die>()->get_declaration());
-				}
-				else
-				{
-					assert(ultimate_pointee.is_a<unspecified_type_die>());
-					// what to do now? it's like a pointer to a fresh opaque?
-				}
+				assert(!type_summary_code(ultimate_pointee));
 				//{
 				//	/* HMM. Why should we get codeless subprogram types? */
 				//	assert(concrete_ultimate_t.is_a<type_describing_subprogram_die>());
