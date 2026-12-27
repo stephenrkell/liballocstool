@@ -308,7 +308,7 @@ iterator_df<type_die> allocsite::find_named_type(root_die& r, const multimap<str
 
 									cerr << "Found a type named " << i_found->first
 										<< " but it was defined in a CU named "
-										<< *i_found->second.enclosing_cu().name_here()
+										<< name_or_offset(i_found->second.enclosing_cu())
 										<< " whereas we want one named "
 										<< *i_cu.name_here()
 										<< endl;

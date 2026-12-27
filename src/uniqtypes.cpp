@@ -679,7 +679,7 @@ void write_master_relation(master_relation_t& r,
 		if (i_vert->first.second == string("void"))
 		{
 			if (i_vert->second) err << "Warning: skipping explicitly declared void type from CU "
-				<< *i_vert->second.enclosing_cu().name_here()
+				<< name_or_offset(i_vert->second.enclosing_cu())
 				<< endl;
 			continue;
 		}
