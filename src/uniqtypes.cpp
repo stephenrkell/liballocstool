@@ -193,7 +193,9 @@ pair<bool, codeful_name> add_concrete_type_if_absent(iterator_df<type_die> t, ma
 	{
 		// cerr << "warning: non-base non-pointer non-array non-function type named " << n.second << " already exists!" << endl;
 	}
-	r[n] = t;
+	/* A bitfield's type may cover whole bytes, just like a real type. Keep the real one. */
+	if (!already_present || !t.is_a<base_type_die>()
+		|| !t.as_a<base_type_die>()->is_bitfield_type()) r[n] = t;
 	return make_pair(!already_present, n);
 }
 
@@ -1225,7 +1227,8 @@ void write_master_relation(master_relation_t& r,
 			 * and *compiler*-dependent, i.e. more than one base type might be "unsigned long"
 			 * depending on compiler flags etc..
 			 * */
-			if (i_vert->second.name_here())
+			if (i_vert->second.name_here()
+				&& !i_vert->second.as_a<base_type_die>()->is_bitfield_type())
 			{
 				const char **equiv = abstract_c_compiler::get_equivalence_class_ptr(
 					type_die_get_name(i_vert->second)->c_str());
@@ -1254,14 +1257,6 @@ void write_master_relation(master_relation_t& r,
 					// we just emitted a definition for "unsigned int" or whatever,
 					// so remember it in case there is some ambiguity over the codeless alias
 					name_pairs_by_name[compl_equiv[0]].insert(compl_name_pair /* i.e. language-independent */);
-					/* If this is a DIE that we don't consider for aliasing, add it to the
-					 * blacklist. This mostly means bitfield types. FIXME: should also roll
-					 * 'depends on incomplete' into this? */
-					if (i_vert->second.as_a<base_type_die>()->is_bitfield_type())
-					{
-						// the blacklist just remembers the summary code
-						codeless_alias_blacklist[compl_equiv[0]].insert(complement_c_style_name_pair.first);
-					}
 				}
 			}
 		}
