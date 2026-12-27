@@ -1257,7 +1257,7 @@ void write_master_relation(master_relation_t& r,
 					/* If this is a DIE that we don't consider for aliasing, add it to the
 					 * blacklist. This mostly means bitfield types. FIXME: should also roll
 					 * 'depends on incomplete' into this? */
-					if (avoid_aliasing_as(compl_equiv[0], i_vert->second /* the DIE */))
+					if (i_vert->second.as_a<base_type_die>()->is_bitfield_type())
 					{
 						// the blacklist just remembers the summary code
 						codeless_alias_blacklist[compl_equiv[0]].insert(complement_c_style_name_pair.first);
