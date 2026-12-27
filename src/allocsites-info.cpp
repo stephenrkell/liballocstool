@@ -408,7 +408,13 @@ ensure_needed_types_and_assign_to_allocsites(root_die& r, vector<allocsite>& as)
 			auto before_snapshot = snapshot_types();
 			// if we got here, "clean_typename" is actually a dwarfidl expression
 			auto created = dwarfidl::create_dies(last_cu, *i_a->clean_typename);
-			assert(created);
+			if (!created)
+			{
+				std::cerr << "No type found for allocation site at address 0x" << std::hex
+					<< i_a->file_addr << std::dec << " in " << i_a->objname
+					<< "(in " << i_a->sourcefile << ")" << std::endl;
+				continue;
+			}
 			assert(created.is_a<type_die>());
 			auto after_snapshot = snapshot_types();
 			// difference the snapshots
