@@ -202,9 +202,10 @@ pair<bool, codeful_name> add_concrete_type_if_absent(iterator_df<type_die> t, ma
 pair<bool, codeful_name> transitively_add_type(iterator_df<type_die> toplevel_t, master_relation_t& r)
 {
 	pair<bool, codeful_name> result;
+	set<codeful_name> added_but_not_walked;
 	
 	walk_type(toplevel_t, iterator_base::END, 
-		[&r, &result, toplevel_t](iterator_df<type_die> t, iterator_df<program_element_die> reason) -> bool {
+		[&r, &result, &added_but_not_walked, toplevel_t](iterator_df<type_die> t, iterator_df<program_element_die> reason) -> bool {
 		/* NOTE: we will get called for every type, including void. 
 		 * Our job is to decide whether we need to add_type_if_absent, 
 		 * and whether we need to recurse. */
@@ -238,10 +239,14 @@ pair<bool, codeful_name> transitively_add_type(iterator_df<type_die> toplevel_t,
 		}
 		
 		auto p = add_type_if_absent(t, r);
-		if (!p.first) return false; // we've already added it; stop now
-		
+
 		// the result of the calling function is the toplevel case of the walk
 		if (t == toplevel_t) result = p;
+		
+		// a typedef or qualified type adds its concrete type, which we get to later
+		if (p.first) added_but_not_walked.insert(p.second);
+		if (!added_but_not_walked.count(p.second)) return false; // we've already walked it; stop now
+		if (t == t->get_concrete_type()) added_but_not_walked.erase(p.second);
 		
 		return true; // keep going
 	});
