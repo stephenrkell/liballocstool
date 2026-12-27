@@ -168,7 +168,8 @@ iterator_df<type_die> allocsite::find_alloc_type_in_dwarf(root_die& r,
 #define DW_AT_call_return_pc 0x7d
 #endif
 				auto attrs = i_bf.copy_attrs();
-				auto found = attrs.find(DW_AT_call_return_pc);
+				auto found = attrs.find(i_bf.tag_here() == DW_TAG_GNU_call_site
+					? DW_AT_low_pc : DW_AT_call_return_pc);
 				if (found != attrs.end())
 				{
 					Dwarf_Addr return_pc = found->second.get_address().addr;
