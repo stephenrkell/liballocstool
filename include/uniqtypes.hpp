@@ -275,6 +275,11 @@ inline std::string offset_to_string(lib::Dwarf_Off o)
 	return s.str();
 }
 
+inline std::string name_or_offset(core::iterator_base i)
+{
+	return i.name_here() ? *i.name_here() : offset_to_string(i.offset_here());
+}
+
 void get_types_by_codeless_uniqtype_name(
 	std::multimap<string, iterator_df<type_die> >& types_by_codeless_uniqtype_name, 
 	iterator_df<> begin, iterator_df<> end);
