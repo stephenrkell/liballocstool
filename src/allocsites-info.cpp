@@ -132,8 +132,9 @@ iterator_df<type_die> allocsite::find_alloc_type_in_dwarf(root_die& r,
 	subprogram_vaddr_interval_map_t const& subprograms_by_vaddr)
 {
 	/* Search the DWARF call site information.
-	 * First find the subprogram that contains the file vaddr. */
-	auto found = subprograms_by_vaddr.find(this->file_addr);
+	 * First find the subprogram that contains the call. Its file vaddr is
+	 * the return address, which may be past the end of the subprogram. */
+	auto found = subprograms_by_vaddr.find(this->file_addr - 1);
 	if (found != subprograms_by_vaddr.end())
 	{
 		auto subp_set = found->second;
