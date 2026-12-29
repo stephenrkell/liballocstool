@@ -482,7 +482,7 @@ ensure_needed_types_and_assign_to_allocsites(root_die& r, vector<allocsite>& as)
 vector<allocsite>
 read_allocsites(std::istream& in)
 {
-	char buf[4096];
+	string str;
 	string objname;
 	string symname;
 	unsigned file_addr;
@@ -497,8 +497,8 @@ read_allocsites(std::istream& in)
 	
 	opt<string> seen_objname;
 	
-	while (in.getline(buf, sizeof buf - 1)
-		&& 0 == read_allocs_line(string(buf), objname, symname, file_addr, sourcefile, line,
+	while (std::getline(in, str)
+		&& 0 == read_allocs_line(str, objname, symname, file_addr, sourcefile, line,
 			end_line, alloc_typename, might_be_array))
 	{
 		opt<string> maybe_clean_typename;
