@@ -438,7 +438,8 @@ ensure_needed_types_and_assign_to_allocsites(root_die& r, vector<allocsite>& as)
 			};
 			for (auto i_t = all_created.begin(); i_t != all_created.end(); ++i_t)
 			{
-				add_type(*i_t);
+				// an array's subrange isn't a type of its own; cf. make_exhaustive_master_relation
+				if (!i_t->is_a<core::subrange_type_die>()) add_type(*i_t);
 			}
 		}
 		else
